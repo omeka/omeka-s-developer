@@ -1,5 +1,67 @@
 # What's New in Omeka S
 
+## Changes in Version 4.3.0
+
+### HttpClientNoPrivate service
+
+4.3.0 adds a new service, `Omeka\HttpClientNoPrivate`. This extends from the
+usual Laminas HTTP client that is available as the service `Omeka\HttpClient`
+and can be used in the same places and with the same interface.
+
+The `HttpClientNoPrivate` service implements server-side request forgery (SSRF)
+protection by rejecting URLs that point to "private" IP addresses (localhost,
+private subnets, and so on). Developers should consider using this service
+instead of the standard HTTP client when they are accepting URLs to retrieve
+from users, particularly from public, untrusted, or less-trusted users. The
+core uses this client in similar situations, such as when retrieving a URL
+for a URL media ingest.
+
+`HttpClientNoPrivate` is configurable to allow hosts if it's desired to allow
+certain connections to private addresses (for example, other HTTP services
+running on the same machine that are intended to be allowed for access).
+The configuration is stored in the same `http_client` config key used by the
+normal client, and adds two subkeys that are specific to this client:
+
+- `privatehostsallow` takes an array of private hosts that should be allowed, as
+  strings in the format `host:port` (e.g., `localhost:80`). URLs that use a host
+  in this array will not be blocked by the "no private" client.
+- `privatehostsallowstrict` is a boolean. If set to true, the array set as
+  `privatehostsallow` is transformed into a strict allow list: *only* hosts in
+  the list will be allowed and all others will be blocked.
+
+### Repeatable form element
+
+A new form element type is added in 4.3.0, `Repeatable`. `Repeatable` allows a
+developer to specify a set of fields that can be repeated a configurable number
+of times on the page. This can be useful for settings where a user should be
+able to provide several entries for a given option, especially for things like
+lists of links or icons in theme settings. Previously themes would need to provide
+a fixed number of entries, or resort to solutions like using `explode` on string
+values to allow for arbitrary-length lists of values.
+
+The option `fields` is an array of arrays specifying the fields that should appear
+in each "row" of the repeated input, with the outer key being the name of each
+subfield. The sub-array has keys `type`, `label`, and for selects `value_options`
+and `empty_option`.
+
+The element types supported as repeatable fields are `text`, `textarea`, `url`,
+`email`, `number`, `tel`, `select`, `asset`, and `color_picker`.
+
+Values are returned as an array of arrays, with each "row" having keys that
+correspond to those in the configured `fields` for the element.
+
+In addition to setting the fields, the options `min_rows` and `max_rows` can be
+used to control how many rows the user can use, and the `sortable` option controls
+whether the rows can be drag-and-drop sorted by the user.
+
+### API credentials can be provided with the Authorization header
+
+The `Authorization: Basic` header can be used to provide credentials to the REST
+API endpoint starting in 4.3.0. The username and password are the key identity
+and key credential, respectively. If using the header to provide credentials, do
+not pass the `key_identity` or `key_credential` query string parameters, as these
+take priority if both are provided.
+
 ## Changes in Version 4.0.0
 
 ### Configurable resource page blocks

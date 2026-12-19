@@ -190,6 +190,8 @@ currently one option:
 - `'properties'`: (since 4.2.0) an array of property terms to display; if passed, these are the
 - only properties that will be displayed
 - `'excludeProperties'`: (since 4.2.0) an array of property terms to exclude from display
+- `'propertiesUseOrder'`: (since 4.3.0) if set to true and `'properties'` is also passed, display
+  properties in the same order passed in `'properties'`
 
 The output returned by `displayValues` is themable: the default partial is
 `common/resource-values.phtml`.
